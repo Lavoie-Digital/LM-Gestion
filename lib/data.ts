@@ -29,6 +29,11 @@ export const COMPANY = {
   email: "info@lmgestionimmobiliere.ca",
   address: "110, rue Racine Est, Chicoutimi (Québec) G7H 1R1",
   hours: "Lun – Ven, 8 h 30 à 17 h",
+  /** Personnes à joindre pour les LOCATAIRES (page Contact, section « Locataires »). */
+  tenantContacts: [
+    { name: "Anne-Sophie", role: "Direction", email: "annesophie.direction@lmgestionimmobiliere.ca" },
+    { name: "Zac", role: "Gestion", email: "zac.gestion@lmgestionimmobiliere.ca" },
+  ],
   founded: 2023,
   social: {
     // TODO : confirmer l'URL exacte de la page Facebook avec la cliente.

@@ -153,6 +153,14 @@ export function Footer() {
                     Nous joindre
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/contact#locataires"
+                    className="link-draw text-[0.95rem] text-paper/85 transition-colors hover:text-paper"
+                  >
+                    Locataires
+                  </Link>
+                </li>
               </ul>
             </div>
           </Reveal>
