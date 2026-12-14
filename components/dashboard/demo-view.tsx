@@ -37,9 +37,15 @@ export const DEMO_NOTIFICATIONS: NotifItem[] = [
 ];
 
 const DEMO_DOCS: DocMeta[] = [
-  { id: "d1", name: "Bilan-mensuel-juin-2026.pdf", contentType: "application/pdf", size: 284000, uploadedAt: "2026-06-30T15:00:00", url: "#" },
-  { id: "d2", name: "Rapport-occupation-T2.pdf", contentType: "application/pdf", size: 176000, uploadedAt: "2026-06-12T10:30:00", url: "#" },
-  { id: "d3", name: "Etat-des-comptes-mai.xlsx", contentType: "application/vnd.ms-excel", size: 42000, uploadedAt: "2026-05-31T17:45:00", url: "#" },
+  { id: "d1", name: "Résumé mensuel - juin 2026.pdf", folder: "Résumés mensuels", contentType: "application/pdf", size: 284000, uploadedAt: "2026-06-30T15:00:00", url: "#" },
+  { id: "d2", name: "Résumé mensuel - mai 2026.pdf", folder: "Résumés mensuels", contentType: "application/pdf", size: 271000, uploadedAt: "2026-05-31T15:00:00", url: "#" },
+  { id: "d3", name: "Résumé mensuel - avril 2026.pdf", folder: "Résumés mensuels", contentType: "application/pdf", size: 266000, uploadedAt: "2026-04-30T15:00:00", url: "#" },
+  { id: "d4", name: "Bail - 3823 Panet, logement 4.pdf", folder: "Baux", contentType: "application/pdf", size: 412000, uploadedAt: "2026-06-27T11:10:00", url: "#", status: "a_signer" },
+  { id: "d5", name: "Bail - 88 Rue Price, logement 3.pdf", folder: "Baux", contentType: "application/pdf", size: 398000, uploadedAt: "2026-06-13T13:20:00", url: "#", status: "complete" },
+  { id: "d6", name: "Facture - Plomberie Tremblay.pdf", folder: "Factures", contentType: "application/pdf", size: 96000, uploadedAt: "2026-06-20T09:40:00", url: "#", status: "a_traiter" },
+  { id: "d7", name: "Facture - Déneigement saison.pdf", folder: "Factures", contentType: "application/pdf", size: 81000, uploadedAt: "2026-05-15T14:05:00", url: "#" },
+  { id: "d8", name: "Avis de renouvellement 2026-2027.pdf", folder: "Avis de renouvellement", contentType: "application/pdf", size: 132000, uploadedAt: "2026-03-28T10:00:00", url: "#", status: "en_traitement" },
+  { id: "d9", name: "Contrat de service.pdf", folder: "Contrats", contentType: "application/pdf", size: 220000, uploadedAt: "2026-01-10T10:00:00", url: "#" },
 ];
 
 const DEMO_NOTES: NoteMeta[] = [

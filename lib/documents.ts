@@ -10,6 +10,7 @@
 
 import { FieldValue } from "firebase-admin/firestore";
 import { adminBucket, adminConfigured, adminDb } from "./firebase-admin";
+import { isDocStatus, type DocStatus } from "./doc-categories";
 
 export type DocumentMeta = {
   id: string;
@@ -21,6 +22,9 @@ export type DocumentMeta = {
   uploadedAt: string; // ISO
   uploadedBy?: string;
   url?: string; // URL de téléchargement signée (générée à la lecture)
+  /** Statut visible par le client ("" = aucun) : à signer, à traiter, en traitement, complété. */
+  status: DocStatus;
+  statusAt?: string | null;
 };
 
 const SIGNED_URL_TTL_MS = 15 * 60 * 1000;
@@ -72,6 +76,21 @@ export async function uploadDocument(input: {
     size: input.buffer.length,
     uploadedAt,
     uploadedBy: input.uploadedBy,
+    status: "",
+  };
+}
+
+/** Change le statut d'un document. Renvoie le sous-compte et le nom (pour la notification). */
+export async function updateDocumentStatus(id: string, status: DocStatus): Promise<{ subaccount: string; name: string; previous: DocStatus }> {
+  const ref = adminDb().collection("documents").doc(id);
+  const snap = await ref.get();
+  if (!snap.exists) throw new Error("Document introuvable.");
+  const prev = snap.get("status");
+  await ref.set({ status, statusAt: new Date().toISOString() }, { merge: true });
+  return {
+    subaccount: String(snap.get("subaccount") ?? ""),
+    name: String(snap.get("name") ?? "document"),
+    previous: isDocStatus(prev) ? prev : "",
   };
 }
 
@@ -142,6 +161,8 @@ export async function listDocuments(subaccounts: string[] | null): Promise<Docum
         uploadedAt: String(x.uploadedAt ?? ""),
         uploadedBy: x.uploadedBy ?? undefined,
         url,
+        status: isDocStatus(x.status) ? x.status : "",
+        statusAt: typeof x.statusAt === "string" ? x.statusAt : null,
       } satisfies DocumentMeta;
     })
   );

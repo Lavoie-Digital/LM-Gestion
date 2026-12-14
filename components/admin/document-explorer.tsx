@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, Download, FileText, Folder, FolderPlus, Loader2, Trash2, Upload, X } from "lucide-react";
 import { easeLux } from "@/lib/motion";
+import { DOC_STATUSES, STANDARD_FOLDERS, normalize, type DocStatus } from "@/lib/doc-categories";
 
 type Doc = {
   id: string;
@@ -13,6 +14,7 @@ type Doc = {
   size: number;
   uploadedAt: string;
   url?: string;
+  status?: DocStatus;
 };
 
 function fmtSize(b: number) {
@@ -146,7 +148,27 @@ export function DocumentExplorer({
     }
   }
 
+  async function setStatus(id: string, status: DocStatus) {
+    const prev = docs;
+    setDocs((ds) => ds.map((d) => (d.id === id ? { ...d, status } : d)));
+    setError(null);
+    try {
+      const res = await authed("/api/admin/documents", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Statut non enregistré.");
+    } catch (e) {
+      setDocs(prev);
+      setError(e instanceof Error ? e.message : "Statut non enregistré.");
+    }
+  }
+
   const currentDocs = docs.filter((d) => (d.folder || "") === cwd);
+  // Dossiers standard pas encore créés pour ce client (évite les variantes « RÉSUMÉS2026 », « Résumé »…).
+  const missingStandard = STANDARD_FOLDERS.filter((n) => !folders.some((f) => normalize(f) === normalize(n)));
   const showFolders = cwd === "";
 
   return (
@@ -222,7 +244,7 @@ export function DocumentExplorer({
           </div>
 
           {creatingFolder && cwd === "" && (
-            <div className="flex items-center gap-2 border-b border-line bg-paper-2/40 px-6 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper-2/40 px-6 py-3">
               <input
                 autoFocus
                 value={folderName}
@@ -237,6 +259,21 @@ export function DocumentExplorer({
               <button type="button" onClick={() => { setCreatingFolder(false); setFolderName(""); }} className="text-sm text-smoke hover:text-ink">
                 Annuler
               </button>
+              {missingStandard.length > 0 && (
+                <div className="flex w-full flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-xs text-smoke">Noms standard :</span>
+                  {missingStandard.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setFolderName(n)}
+                      className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${folderName === n ? "border-ink bg-ink text-paper" : "border-line bg-white text-ink hover:border-ink"}`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -314,7 +351,7 @@ export function DocumentExplorer({
                         href={d.url || "#"}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex h-full w-full flex-col items-start gap-2 rounded-[4px] border border-line bg-white p-4 transition-colors hover:border-ink"
+                        className="flex w-full flex-col items-start gap-2 rounded-[4px] border border-line bg-white p-4 transition-colors hover:border-ink"
                       >
                         <FileText className="size-7 text-smoke" strokeWidth={1.5} />
                         <span className="w-full break-words text-sm font-medium leading-snug text-ink">{d.name}</span>
@@ -323,6 +360,20 @@ export function DocumentExplorer({
                           {fmtSize(d.size) ? ` · ${fmtSize(d.size)}` : ""}
                         </span>
                       </a>
+                      <select
+                        value={d.status ?? ""}
+                        onChange={(e) => setStatus(d.id, e.target.value as DocStatus)}
+                        aria-label="Statut visible par le client"
+                        title="Statut visible par le client (« À signer » et « À traiter » lui envoient un courriel)"
+                        className={`mt-1.5 h-8 w-full rounded-[2px] border px-2 text-xs outline-none focus:border-ink ${
+                          DOC_STATUSES.find((x) => x.key === d.status)?.action ? "border-amber-300 bg-amber-50 text-amber-900" : "border-line bg-white text-ink"
+                        }`}
+                      >
+                        <option value="">Aucun statut</option>
+                        {DOC_STATUSES.map((st) => (
+                          <option key={st.key} value={st.key}>{st.label}</option>
+                        ))}
+                      </select>
                       <div className="absolute right-2 top-2 hidden gap-1 group-hover:flex">
                         {d.url && (
                           <a href={d.url} target="_blank" rel="noopener noreferrer" className="rounded-[2px] bg-paper/90 p-1 text-smoke hover:text-ink" aria-label="Télécharger">
